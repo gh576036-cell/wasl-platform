@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>وَصْل | WASL - مساعد التشغيل الذكي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body { margin: 0; background: #f3f6f8; color: #16242c; }
+
+    /* الشريط العلوي */
+    header {
+      background: #132a32; color: #fff; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-box {
+      width: 42px; height: 42px; border-radius: 12px; background: #149688;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800;
+    }
+    .brand h1 { margin: 0; font-size: 18px; }
+    .brand p { margin: 0; font-size: 11px; color: #a7c4c9; }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
+    .page-title { font-size: 22px; font-weight: 800; margin: 6px 0 16px; color: #132a32; }
+
+    /* شريط التبويبات */
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: #e5ecef; padding: 6px; border-radius: 14px; margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: none; background: transparent; padding: 10px 8px; border-radius: 10px;
+      font-size: 13px; font-weight: 700; color: #475b66; cursor: pointer; transition: 0.2s;
+    }
+    .tab-btn.active { background: #fff; color: #132a32; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+    /* شريط البحث والأدوات */
+    .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .search-input {
+      flex: 1; padding: 11px 14px; border-radius: 12px; border: 1px solid #d5e0e5;
+      background: #fff; font-size: 13px; outline: none;
+    }
+    .search-input:focus { border-color: #149688; }
+    .icon-badge {
+      position: relative; width: 42px; height: 42px; border-radius: 12px;
+      background: #fff; border: 1px solid #d5e0e5; display: flex; align-items: center; justify-content: center;
+    }
+    .badge-num {
+      position: absolute; top: -5px; right: -5px; background: #e11d48; color: #fff;
+      font-size: 11px; font-weight: 700; width: 19px; height: 19px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 50%; background: #132a32; color: #fff;
+      font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* البطاقات */
+    .card {
+      background: #fff; border-radius: 18px; padding: 18px;
+      border: 1px solid #e2eaee; box-shadow: 0 3px 12px rgba(19,42,50,0.04); margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 17px; color: #132a32; }
+    .card p.desc { margin: 0 0 14px; font-size: 13px; color: #5b707a; line-height: 1.6; }
+
+    input[type="text"], textarea, select {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #d5e0e5;
+      background: #f9fbfc; font-size: 14px; margin-bottom: 12px; outline: none;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: #149688; background: #fff; }
+
+    .btn-primary {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: #149688; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:hover { background: #0f7a6e; }
+
+    /* بطاقات السجل المحفوظ */
+    .memory-item {
+      background: #fff; border-radius: 16px; padding: 15px; border: 1px solid #e2eaee;
+      margin-bottom: 12px; position: relative;
+    }
+    .memory-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .tag { background: #e6f6f4; color: #0f7a6e; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+    .time-text { font-size: 11px; color: #7b8f99; }
+    .memory-item h3 { margin: 0 0 6px; font-size: 15px; }
+    .memory-item p { margin: 0; font-size: 13px; color: #475b66; line-height: 1.6; }
+    .delete-btn {
+      margin-top: 10px; background: #fff1f2; color: #be123c; border: none;
+      padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+    /* تبويب المهام والتعطيلات */
+    .hidden { display: none; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: #f8fbfc; border: 1px solid #e2eaee; border-radius: 14px; padding: 14px; }
+    .stat-box strong { display: block; font-size: 22px; color: #149688; }
+    .task-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid #eef3f5;
+    }
+    .done { text-decoration: line-through; color: #94a3b8; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo-box">🔗</div>
+      <div>
+        <h1>وَصْل | WASL</h1>
+        <p>مساعد التشغيل الذكي</p>
+      </div>
+    </div>
+    <span style="font-size: 12px; color: #99f6e4;">نسخة تجريبية محلية</span>
+  </header>
+
+  <div class="container">
+    <div class="page-title" id="mainTitle">القرارات والذاكرة التنظيمية</div>
+
+    <!-- التبويبات الثلاثة -->
+    <div class="tabs">
+      <button class="tab-btn" onclick="switchTab('ops', this)">نظرة العمليات والتعطيلات</button>
+      <button class="tab-btn" onclick="switchTab('day', this)">يومي وأولوياتي</button>
+      <button class="tab-btn active" onclick="switchTab('memory', this)">الذاكرة والقرارات</button>
+    </div>
+
+    <!-- شريط البحث والإشعارات -->
+    <div class="toolbar">
+      <input type="text" id="searchInput" class="search-input" placeholder="🔍 ابحث عن مشروع، مهمة، أو قرار..." onkeyup="filterMemories()" />
+      <div class="icon-badge">🔔<span class="badge-num">3</span></div>
+      <div class="avatar">ع س</div>
+    </div>
+
+    <!-- 1. قسم الذاكرة والقرارات (مفتوح افتراضياً مثل صورتك) -->
+    <section id="tab-memory">
+      <div class="card">
+        <h2>🧠 حفظ في الذاكرة التنظيمية</h2>
+        <p class="desc">احفظ القرارات، المرجعيات، أو الملاحظات المهمة لاسترجاعها الفوري وقت الحاجة.</p>
+        <input type="text" id="decisionTitle" placeholder="عنوان القرار أو المعلومة..." />
+        <textarea id="decisionDetails" rows="3" placeholder="التفاصيل والبيانات الداعمة للقرار..."></textarea>
+        <button class="btn-primary" onclick="saveDecision()">حفظ في ذاكرة وَصْل</button>
+      </div>
+
+      <div id="memoryList"></div>
+    </section>
+
+    <!-- 2. قسم يومي وأولوياتي -->
+    <section id="tab-day" class="hidden">
+      <div class="card">
+        <h2>📅 إدارة الوقت والأولويات اليومية</h2>
+        <p class="desc">رتّبي مهامك اليوم حسب الأولوية (عاجل، مهم، مؤجل).</p>
+        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+          <input type="text" id="taskInput" placeholder="اكتبي مهمة جديدة..." style="margin:0;" />
+          <select id="taskPriority" style="width: 110px; margin:0;">
+            <option value="عاجل">عاجل</option>
+            <option value="مهم">مهم</option>
+            <option value="مؤجل">مؤجل</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="addTask()">إضافة المهمة لليوم</button>
+      </div>
+      <div class="card" id="taskList"></div>
+    </section>
+
+    <!-- 3. قسم العمليات والتعطيلات -->
+    <section id="tab-ops" class="hidden">
+      <div class="stat-grid">
+        <div class="stat-box"><span style="font-size:12px;">تعطيلات حرجة</span><strong style="color:#e11d48;">4</strong></div>
+        <div class="stat-box"><span style="font-size:12px;">مهام متأثرة</span><strong>19</strong></div>
+        <div class="stat-box"><span style="font-size:12px;">أقسام متأثرة</span><strong>3</strong></div>
+        <div class="stat-box"><span style="font-size:12px;">متوسط وقت الحل</span><strong>6.2 س</strong></div>
+      </div>
+      <div class="card">
+        <h2>⚠️ التنبيه الاستباقي</h2>
+        <p class="desc">يوجد تأخر في «اعتماد التصاميم النهائية» وقد يؤثر على موعد الإطلاق بـ 3 أيام. يُنصح بطلب تحديث فوري.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // بيانات مبدئية محفوظة في المتصفح
+    let memories = JSON.parse(localStorage.getItem('wasl_memories')) || [
+      { id: 1, title: 'قرار اعتماد خطة الإطلاق التجريبية', details: 'تم الاتفاق على اختبار النظام داخلياً لمدة أسبوع قبل الإطلاق الرسمي.', tag: 'قرار استراتيجي', time: 'منذ يومين' }
+    ];
+
+    let tasks = JSON.parse(localStorage.getItem('wasl_tasks')) || [
+      { id: 1, title: 'مراجعة التصميم النهائي لتطبيق وَصْل', priority: 'عاجل', done: false },
+      { id: 2, title: 'ترتيب جدول المذاكرة الأسبوعي', priority: 'مهم', done: false }
+    ];
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.getElementById('tab-memory').classList.add('hidden');
+      document.getElementById('tab-day').classList.add('hidden');
+      document.getElementById('tab-ops').classList.add('hidden');
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+
+      const titles = {
+        memory: 'القرارات والذاكرة التنظيمية',
+        day: 'يومي وأولوياتي',
+        ops: 'نظرة العمليات واكتشاف التعطيلات'
+      };
+      document.getElementById('mainTitle').innerText = titles[tab];
+    }
+
+    function renderMemories(filter = '') {
+      const list = document.getElementById('memoryList');
+      list.innerHTML = '';
+      memories
+        .filter(m => m.title.includes(filter) || m.details.includes(filter))
+        .forEach(item => {
+          list.innerHTML += `
+            <div class="memory-item">
+              <div class="memory-meta">
+                <span class="tag">${item.tag}</span>
+                <span class="time-text">${item.time}</span>
+              </div>
+              <h3>${item.title}</h3>
+              <p>${item.details}</p>
+              <button class="delete-btn" onclick="deleteMemory(${item.id})">حذف</button>
+            </div>`;
+        });
+    }
+
+    function saveDecision() {
+      const title = document.getElementById('decisionTitle').value.trim();
+      const details = document.getElementById('decisionDetails').value.trim();
+      if (!title) return alert('اكتبي عنوان القرار أو المعلومة أولاً');
+
+      memories.unshift({ id: Date.now(), title, details: details || 'لا توجد تفاصيل إضافية.', tag: 'قرار محفوظ', time: 'الآن' });
+      localStorage.setItem('wasl_memories', JSON.stringify(memories));
+      document.getElementById('decisionTitle').value = '';
+      document.getElementById('decisionDetails').value = '';
+      renderMemories();
+    }
+
+    function deleteMemory(id) {
+      memories = memories.filter(m => m.id !== id);
+      localStorage.setItem('wasl_memories', JSON.stringify(memories));
+      renderMemories();
+    }
+
+    function filterMemories() {
+      renderMemories(document.getElementById('searchInput').value.trim());
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('taskList');
+      list.innerHTML = '<h2>قائمة مهام اليوم</h2>';
+      tasks.forEach(t => {
+        list.innerHTML += `
+          <div class="task-row">
+            <label style="cursor:pointer;">
+              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})" />
+              <span class="${t.done ? 'done' : ''}">${t.title}</span>
+            </label>
+            <span class="tag">${t.priority}</span>
+          </div>`;
+      });
+    }
+
+    function addTask() {
+      const title = document.getElementById('taskInput').value.trim();
+      const priority = document.getElementById('taskPriority').value;
+      if (!title) return;
+      tasks.unshift({ id: Date.now(), title, priority, done: false });
+      localStorage.setItem('wasl_tasks', JSON.stringify(tasks));
+      document.getElementById('taskInput').value = '';
+      renderTasks();
+    }
+
+    function toggleTask(id) {
+      tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      localStorage.setItem('wasl_tasks', JSON.stringify(tasks));
+      renderTasks();
+    }
+
+    renderMemories();
+    renderTasks();
+  </script>
+</body>
+</html> 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مهام اليوم - دليل الإنجاز</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 24px;
+      color: #1e293b;
+    }
+    .card {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+    .task-row:last-child {
+      border-bottom: none;
+    }
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge-urgent {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .badge-normal {
+      background: #f1f5f9;
+      color: #475569;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .btn-proof {
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-proof:hover {
+      background: #115e59;
+    }
+    .proof-info {
+      font-size: 12px;
+      color: #15803d;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .proof-link {
+      color: #0369a1;
+      font-size: 12px;
+      text-decoration: underline;
+      margin-right: 6px;
+    }
+    .error-msg {
+      color: #b91c1c;
+      font-size: 12px;
+    }
+    .task-title {
+      font-weight: 600;
+    }
+    .done {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>قائمة مهام اليوم</h2>
+    <div id="tasks-container"></div>
+    <input type="file" id="proof-input" accept="image/*,application/pdf" style="display:none" />
+  </div>
+
+  <script>
+    const tasks = [
+      { id: 1, title: "اختبار", priority: "عاجل", done: true, proof: null },
+      { id: 2, title: "مراجعة التصميم النهائي لتطبيق وَصل", priority: "عاجل", done: false, proof: null },
+      { id: 3, title: "ترتيب جدول المذاكرة الأسبوعي", priority: "مهم", done: false, proof: null }
+    ];
+
+    let activeTaskId = null;
+    const allowedTypes = ["image/png", "image/jpeg", "image/jpg", "image/webp", "application/pdf"];
+    const fileInput = document.getElementById("proof-input");
+
+    function renderTasks() {
+      const container = document.getElementById("tasks-container");
+      container.innerHTML = "";
+
+      tasks.forEach(task => {
+        const row = document.createElement("div");
+        row.className = "task-row";
+
+        const left = document.createElement("div");
+        left.className = "task-left";
+
+        const badge = document.createElement("span");
+        badge.textContent = task.priority;
+        badge.className = task.priority === "عاجل" ? "badge-urgent" : "badge-normal";
+        left.appendChild(badge);
+
+        if (task.priority === "عاجل") {
+          const btn = document.createElement("button");
+          btn.className = "btn-proof";
+          btn.textContent = task.proof ? "تغيير الدليل" : "إرفاق دليل (صورة / PDF)";
+          btn.onclick = () => {
+            activeTaskId = task.id;
+            fileInput.value = "";
+            fileInput.click();
+          };
+          left.appendChild(btn);
+
+          if (task.proof) {
+            const info = document.createElement("span");
+            info.className = "proof-info";
+            info.textContent = `✔ دليل: ${task.proof.name}`;
+
+            const link = document.createElement("a");
+            link.href = task.proof.url;
+            link.target = "_blank";
+            link.className = "proof-link";
+            link.textContent = "معاينة";
+
+            info.appendChild(link);
+            left.appendChild(info);
+          }
+        }
+
+        const right = document.createElement("div");
+        right.style.display = "flex";
+        right.style.alignItems = "center";
+        right.style.gap = "8px";
+
+        const title = document.createElement("span");
+        title.textContent = task.title;
+        title.className = task.done ? "task-title done" : "task-title";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.done;
+        checkbox.onchange = () => {
+          if (task.priority === "عاجل" && !task.done && !task.proof) {
+            checkbox.checked = false;
+            alert("هذه مهمة عاجلة؛ أرفقي صورة أو ملف PDF كدليل أولاً قبل اعتبارها منجزة.");
+            return;
+          }
+          task.done = checkbox.checked;
+          renderTasks();
+        };
+
+        right.appendChild(title);
+        right.appendChild(checkbox);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        container.appendChild(row);
+      });
+    }
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file || activeTaskId === null) return;
+
+      const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+      const isValid = allowedTypes.includes(file.type) || isPdf;
+
+      if (!isValid) {
+        alert("المسموح فقط هو صورة (JPG, PNG, WEBP) أو ملف PDF.");
+        return;
+      }
+
+      const task = tasks.find(t => t.id === activeTaskId);
+      if (task) {
+        task.proof = {
+          name: file.name,
+          url: URL.createObjectURL(file)
+        };
+        renderTasks();
+      }
+    });
+
+    renderTasks();
+  </script>
+</body>
+</html>
