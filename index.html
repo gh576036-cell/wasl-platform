@@ -232,13 +232,14 @@ button[onclick*="rejectProof"] {
   color: #334155;
   white-space: nowrap;
 }
-
-.chat-clear-btn.active {
-  background: #fef3c7 !important;
-  color: #92400e !important;
-  border-color: #f59e0b !important;
-  font-weight: 700 !important;
+.chat-panel.hidden {
+  display: none !important;
 }
+
+.chat-panel:not(.hidden) {
+  display: block !important;
+} 
+
   </style>
 </head>
 <body>
@@ -457,7 +458,6 @@ button[onclick*="rejectProof"] {
 
     renderMemories();
     renderTasks();
-  </script>
 </body>
 </html> 
 
@@ -1008,7 +1008,39 @@ function clearChatMessages() {
   localStorage.removeItem(WASL_CHAT_KEY);
   renderChatMessages();
 }
-</script>
+function openWaslChatTab() {
+  document.querySelectorAll('[id^="tab-"]').forEach((sec) => {
+    sec.classList.add('hidden');
+  });
+
+  const chatSec = document.getElementById('tab-chat');
+  if (chatSec) {
+    chatSec.classList.remove('hidden');
+  }
+
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    const isChat = btn.dataset.tab === 'chat' || btn.textContent.includes('المحادثات');
+    btn.classList.toggle('active', isChat);
+  });
+
+  if (typeof renderChatMessages === 'function') {
+    renderChatMessages();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    const isChat = btn.dataset.tab === 'chat' || btn.textContent.includes('المحادثات');
+    if (isChat) {
+      btn.setAttribute('data-tab', 'chat');
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openWaslChatTab();
+      });
+    }
+  });
+});
+  </script>
 
 </body>
 </html>
