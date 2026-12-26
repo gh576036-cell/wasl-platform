@@ -28,7 +28,7 @@
 
     /* شريط التبويبات */
     .tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
       background: #e5ecef; padding: 6px; border-radius: 14px; margin-bottom: 16px;
     }
     .tab-btn {
@@ -249,7 +249,7 @@ button[onclick*="rejectProof"] {
       <div class="logo-box">🔗</div>
       <div>
         <h1>وَصْل | WASL</h1>
-        <p>مساعد التشغيل الذكي<p\>
+        <p>مساعد التشغيل الذكي</p>
       </div>
     </div>
     <span style="font-size: 12px; color: #99f6e4;">نسخة تجريبية محلية</span>
@@ -263,45 +263,15 @@ button[onclick*="rejectProof"] {
       <button class="tab-btn" onclick="switchTab('ops', this)">نظرة العمليات والتعطيلات</button>
       <button class="tab-btn" onclick="switchTab('day', this)">يومي وأولوياتي</button>
       <button class="tab-btn active" onclick="switchTab('memory', this)">الذاكرة والقرارات</button>
-    <button type="button" class="tab-btn" data-tab="chat" onclick="switchTab('chat')">المحادثات</button>
-    <section id="tab-chat" class="chat-panel hidden">
-  <div class="chat-header">
-    <div>
-      <h3>محادثات الفريق</h3>
-      <p>صوت، صور، فيديو، وتثبيت الأهم</p>
-    </div>
-    <div class="chat-actions">
-      <button type="button" id="chat-important-filter" class="chat-clear-btn" onclick="toggleImportantFilter()">
-        الأهم فقط
-      </button>
-      <button type="button" class="chat-clear-btn" onclick="clearChatMessages()">مسح السجل</button>
-    </div>
-  </div>
-
-  <div id="chat-messages" class="chat-messages" dir="rtl"></div>
-
-  <form class="chat-input-bar" onsubmit="sendChatMessage(event)">
-    <label class="chat-attach-btn" title="إرفاق صورة أو فيديو">
-      📎
-      <input id="chat-media-input" type="file" accept="image/*,video/*" hidden onchange="handleChatMedia(event)" />
-    </label>
-
-    <button type="button" id="chat-voice-btn" class="chat-voice-btn" onclick="toggleVoiceRecording()">
-      🎤 فويس
-    </button>
-
-    <input id="chat-input" type="text" placeholder="اكتب رسالة أو ملاحظة..." autocomplete="off" />
-
-    <label class="chat-pin-check">
-      <input id="chat-important-check" type="checkbox" />
-      <span>الأهم</span>
-    </label>
-
-    <button type="submit" class="chat-send-btn">إرسال</button>
-  </form>
-</section>
+    <button type="button" class="tab-btn" data-tab="chat" onclick="switchTab('chat', this)">المحادثات</button>
    
      </div>
+
+    <section id="tab-chat" class="chat-panel hidden">
+      <div class="chat-header"><div><h3>محادثات الفريق</h3><p>صوت، صور، فيديو، وتثبيت الأهم</p></div><div class="chat-actions"><button type="button" id="chat-important-filter" class="chat-clear-btn" onclick="toggleImportantFilter()">الأهم فقط</button><button type="button" class="chat-clear-btn" onclick="clearChatMessages()">مسح السجل</button></div></div>
+      <div id="chat-messages" class="chat-messages" dir="rtl"></div>
+      <form class="chat-input-bar" onsubmit="sendChatMessage(event)"><label class="chat-attach-btn" title="إرفاق صورة أو فيديو">📎<input id="chat-media-input" type="file" accept="image/*,video/*" hidden onchange="handleChatMedia(event)" /></label><button type="button" id="chat-voice-btn" class="chat-voice-btn" onclick="toggleVoiceRecording()">🎤 فويس</button><input id="chat-input" type="text" placeholder="اكتب رسالة أو ملاحظة..." autocomplete="off" /><label class="chat-pin-check"><input id="chat-important-check" type="checkbox" /><span>الأهم</span></label><button type="submit" class="chat-send-btn">إرسال</button></form>
+    </section>
 
     <!-- شريط البحث والإشعارات -->
     <div class="toolbar">
@@ -368,20 +338,11 @@ button[onclick*="rejectProof"] {
     ];
 
     function switchTab(tab, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-
-      document.getElementById('tab-memory').classList.add('hidden');
-      document.getElementById('tab-day').classList.add('hidden');
-      document.getElementById('tab-ops').classList.add('hidden');
-      document.getElementById('tab-' + tab).classList.remove('hidden');
-
-      const titles = {
-        memory: 'القرارات والذاكرة التنظيمية',
-        day: 'يومي وأولوياتي',
-        ops: 'نظرة العمليات واكتشاف التعطيلات'
-      };
-      document.getElementById('mainTitle').innerText = titles[tab];
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      ['memory', 'day', 'ops', 'chat'].forEach(name => { const section = document.getElementById('tab-' + name); if (section) section.classList.toggle('hidden', name !== tab); });
+      const titles = { memory: 'القرارات والذاكرة التنظيمية', day: 'يومي وأولوياتي', ops: 'نظرة العمليات واكتشاف التعطيلات', chat: 'محادثات الفريق' };
+      document.getElementById('mainTitle').innerText = titles[tab] || 'وَصْل';
+      if (tab === 'chat') renderChatMessages();
     }
 
     function renderMemories(filter = '') {
@@ -458,8 +419,7 @@ button[onclick*="rejectProof"] {
 
     renderMemories();
     renderTasks();
-</body>
-</html> 
+  </script>
 
 <!-- نافذة إثبات إنجاز المهمة -->
 <div id="proof-modal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
@@ -1008,6 +968,8 @@ function clearChatMessages() {
   localStorage.removeItem(WASL_CHAT_KEY);
   renderChatMessages();
 }
+function toggleChatSummary(id) { const box = document.getElementById('chat-summary-' + id); if (box) box.classList.toggle('hidden'); }
+
 function openWaslChatTab() {
   document.querySelectorAll('[id^="tab-"]').forEach((sec) => {
     sec.classList.add('hidden');
