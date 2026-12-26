@@ -236,9 +236,71 @@ button[onclick*="rejectProof"] {
   display: none !important;
 }
 
-.chat-panel:not(.hidden) {
-  display: block !important;
-} 
+.chat-panel:not(.hidden) { display:block !important; }
+.chat-header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.chat-header h3 { margin:0 0 4px; color:#132a32; }
+.chat-header p { margin:0; color:#64748b; font-size:12px; }
+.chat-messages { display:flex; flex-direction:column; gap:10px; min-height:180px; max-height:420px; overflow-y:auto; padding:12px; background:#f8fbfc; border:1px solid #e2eaee; border-radius:14px; margin-bottom:12px; }
+.chat-bubble { max-width:88%; padding:10px 12px; border-radius:14px; line-height:1.6; overflow-wrap:anywhere; }
+.chat-bubble.incoming { align-self:flex-start; background:#fff; border:1px solid #e2eaee; }
+.chat-bubble.outgoing { align-self:flex-end; background:#e6f6f4; border:1px solid #b9e5df; }
+.chat-meta { display:flex; align-items:center; gap:8px; margin-top:7px; color:#64748b; font-size:11px; }
+.chat-input-bar { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.chat-input-bar input[type="text"] { flex:1; min-width:120px; margin:0; }
+.chat-send-btn,.chat-clear-btn { border:0; border-radius:9px; padding:9px 12px; background:#149688; color:white; font-weight:700; cursor:pointer; }
+.chat-clear-btn { background:#e6f6f4; color:#0f766e; }
+.chat-summary-box { width:100%; padding:8px; margin-top:6px; border-radius:8px; background:#f1f5f9; color:#334155; font-size:12px; }
+.chat-summary-box.hidden { display:none !important; }
+.fixed { position:fixed; inset:0; }
+.inset-0 { inset:0; }
+.items-center { align-items:center; }
+.justify-center { justify-content:center; }
+.z-50 { z-index:50; }
+.p-4 { padding:16px; }
+.bg-slate-900\/60 { background:rgba(15,23,42,.6); }
+.rounded-2xl { border-radius:18px; }
+.max-w-lg { max-width:520px; }
+.w-full { width:100%; }
+.bg-white { background:#fff; }
+.p-6 { padding:24px; }
+.shadow-xl { box-shadow:0 20px 35px rgba(0,0,0,.2); }
+.space-y-4 > * + * { margin-top:16px; }
+.space-y-3 > * + * { margin-top:12px; }
+.flex { display:flex; }
+.flex-1 { flex:1; }
+.gap-2 { gap:8px; }
+.border-b { border-bottom:1px solid #e2e8f0; }
+.pb-3 { padding-bottom:12px; }
+.text-slate-400 { color:#94a3b8; }
+.text-slate-800 { color:#1e293b; }
+.text-slate-700 { color:#334155; }
+.text-slate-600 { color:#475569; }
+.text-slate-500 { color:#64748b; }
+.text-lg { font-size:18px; }
+.text-sm { font-size:14px; }
+.text-xs { font-size:12px; }
+.font-extrabold { font-weight:800; }
+.font-bold { font-weight:700; }
+.underline { text-decoration:underline; }
+.break-all { overflow-wrap:anywhere; }
+.border { border:1px solid #e2e8f0; }
+.border-slate-200 { border-color:#e2e8f0; }
+.rounded-xl { border-radius:12px; }
+.p-3 { padding:12px; }
+.mt-2 { margin-top:8px; }
+.mb-1 { margin-bottom:4px; }
+.py-3 { padding-top:12px; padding-bottom:12px; }
+.bg-emerald-600 { background:#059669; }
+.bg-red-600 { background:#dc2626; }
+.text-white { color:#fff; }
+.bg-slate-50 { background:#f8fafc; }
+.bg-wasl-teal { background:#149688; }
+@media (max-width:560px) {
+  .tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .chat-bubble { max-width:96%; }
+  .chat-input-bar { align-items:stretch; }
+  .chat-send-btn { flex:1; }
+}
 
   </style>
 </head>
@@ -802,6 +864,12 @@ function formatNowTime() {
   return new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
 }
 
+function escapeChatHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  })[char]);
+}
+
 function renderChatMessages() {
   const container = document.getElementById('chat-messages');
   if (!container) return;
@@ -825,10 +893,10 @@ function renderChatMessages() {
 
     return `
       <div class="chat-bubble ${m.type === 'outgoing' ? 'outgoing' : 'incoming'} ${m.important ? 'important' : ''}">
-        ${m.text ? `<div>${m.text}</div>` : ''}
+        ${m.text ? `<div>${escapeChatHtml(m.text)}</div>` : ''}
         ${mediaHtml}
         <span class="chat-meta">
-          ${m.sender} • ${m.time}
+          ${escapeChatHtml(m.sender)} • ${escapeChatHtml(m.time)}
           <button type="button" class="chat-pin-btn" onclick="toggleMessageImportant('${m.id}')">
             ${m.important ? '⭐ مهم' : '☆ تثبيت'}
           </button>
@@ -965,6 +1033,7 @@ function toggleImportantFilter() {
 }
 
 function clearChatMessages() {
+  if (!confirm('هل تريدين مسح سجل المحادثات من هذا المتصفح؟')) return;
   localStorage.removeItem(WASL_CHAT_KEY);
   renderChatMessages();
 }
