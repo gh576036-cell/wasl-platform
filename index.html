@@ -103,6 +103,48 @@
       padding: 10px 0; border-bottom: 1px solid #eef3f5;
     }
     .done { text-decoration: line-through; color: #94a3b8; }
+  /* تنسيق البطاقات والأزرار بأولوية واضحة */
+.space-y-3 > div,
+.task-card,
+[class*="space-y"] > div {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  padding: 14px 16px !important;
+  margin-bottom: 12px !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+}
+
+button[onclick*="openProofModal"],
+button[onclick*="submitProof"] {
+  background: #0f766e !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+
+button[onclick*="approveProof"] {
+  background: #059669 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+
+button[onclick*="rejectProof"] {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
   </style>
 </head>
 <body>
@@ -112,7 +154,7 @@
       <div class="logo-box">🔗</div>
       <div>
         <h1>وَصْل | WASL</h1>
-        <p>مساعد التشغيل الذكي</p>
+        <p>مساعد التشغيل الذكي<p\>
       </div>
     </div>
     <span style="font-size: 12px; color: #99f6e4;">نسخة تجريبية محلية</span>
