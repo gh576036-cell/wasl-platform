@@ -161,6 +161,26 @@ button[onclick*="rejectProof"] {
   font-weight: 700 !important;
   cursor: pointer !important;
 }
+  .chat-summary-btn {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  padding: 5px 9px !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+.chat-summary-box {
+  margin-top: 8px !important;
+  padding: 8px 10px !important;
+  background: #f8fafc !important;
+  border-right: 3px solid #0f766e !important;
+  border-radius: 8px !important;
+  font-size: 0.82rem !important;
+  color: #334155 !important;
+}
   </style>
 </head>
 <body>
@@ -427,6 +447,12 @@ button[onclick*="rejectProof"] {
           <i data-lucide="paperclip" class="w-3.5 h-3.5 inline"></i>
           إرفاق إثبات
         </button>
+        <button type="button" class="chat-summary-btn" onclick="toggleChatSummary('task-1')">
+  ملخص المحادثة
+</button>
+<div id="chat-summary-task-1" class="chat-summary-box hidden">
+  آخر قرار: بانتظار اعتماد الإثبات المرفق بدون فتح سجل طويل.
+</div>
       </div>
     </div>
   </div>
@@ -686,6 +712,11 @@ button[onclick*="rejectProof"] {
   if (window.lucide && typeof window.lucide.createIcons === 'function') {
     window.lucide.createIcons();
   }
+function toggleChatSummary(taskId) {
+  const box = document.getElementById('chat-summary-' + taskId);
+  if (!box) return;
+  box.classList.toggle('hidden');
+}
 </script>
 
 </body>
