@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
 <script>
+
   tailwind.config = {
     theme: {
       extend: {
@@ -116,6 +117,51 @@
       padding: 10px 0; border-bottom: 1px solid #eef3f5;
     }
     .done { text-decoration: line-through; color: #94a3b8; }
+  /* تنسيق سريع لبطاقات المهام وأزرار الإثبات */
+.space-y-3 > div {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+button[onclick^="openProofModal"],
+button[onclick="submitProof()"] {
+  background: #0f766e;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button[onclick^="openProofModal"]:hover,
+button[onclick="submitProof()"]:hover {
+  background: #115e59;
+}
+
+button[onclick="approveProof()"] {
+  background: #059669;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button[onclick="rejectProof()"] {
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
   </style>
 </head>
 <body>
