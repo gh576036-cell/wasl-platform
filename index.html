@@ -103,25 +103,39 @@
       padding: 10px 0; border-bottom: 1px solid #eef3f5;
     }
     .done { text-decoration: line-through; color: #94a3b8; }
-  /* تنسيق البطاقات والأزرار بأولوية واضحة */
+/* تصغير وتوازن البطاقات والحاويات */
+.container,
+main,
+[class*="max-w"] {
+  max-width: 960px !important;
+  padding-inline: 12px !important;
+}
+
 .space-y-3 > div,
 .task-card,
 [class*="space-y"] > div {
   background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
-  border-radius: 14px !important;
-  padding: 14px 16px !important;
-  margin-bottom: 12px !important;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
+  margin-bottom: 8px !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
+  font-size: 0.9rem !important;
 }
 
+/* تصغير العناوين الكبيرة على الجوال */
+h1 { font-size: 1.15rem !important; }
+h2 { font-size: 1rem !important; }
+
+/* تصغير الأزرار مع الحفاظ على وضوحها */
 button[onclick*="openProofModal"],
 button[onclick*="submitProof"] {
   background: #0f766e !important;
   color: #ffffff !important;
   border: none !important;
-  border-radius: 10px !important;
-  padding: 8px 14px !important;
+  border-radius: 8px !important;
+  padding: 6px 10px !important;
+  font-size: 0.82rem !important;
   font-weight: 700 !important;
   cursor: pointer !important;
 }
@@ -130,8 +144,9 @@ button[onclick*="approveProof"] {
   background: #059669 !important;
   color: #ffffff !important;
   border: none !important;
-  border-radius: 10px !important;
-  padding: 8px 14px !important;
+  border-radius: 8px !important;
+  padding: 6px 10px !important;
+  font-size: 0.82rem !important;
   font-weight: 700 !important;
   cursor: pointer !important;
 }
@@ -140,8 +155,9 @@ button[onclick*="rejectProof"] {
   background: #dc2626 !important;
   color: #ffffff !important;
   border: none !important;
-  border-radius: 10px !important;
-  padding: 8px 14px !important;
+  border-radius: 8px !important;
+  padding: 6px 10px !important;
+  font-size: 0.82rem !important;
   font-weight: 700 !important;
   cursor: pointer !important;
 }
