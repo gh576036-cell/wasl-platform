@@ -172,14 +172,72 @@ button[onclick*="rejectProof"] {
   cursor: pointer !important;
 }
 
-.chat-summary-box {
-  margin-top: 8px !important;
+.chat-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.chat-bubble.important {
+  border: 2px solid #d97706 !important;
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.14);
+}
+
+.chat-pin-btn {
+  background: transparent !important;
+  border: none !important;
+  color: inherit !important;
+  font-size: 0.75rem !important;
+  cursor: pointer !important;
+  padding: 2px 4px !important;
+}
+
+.chat-media {
+  margin-top: 6px;
+  max-width: 100%;
+  border-radius: 10px;
+  display: block;
+}
+
+.chat-audio {
+  margin-top: 6px;
+  width: 220px;
+  max-width: 100%;
+}
+
+.chat-attach-btn,
+.chat-voice-btn {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
   padding: 8px 10px !important;
-  background: #f8fafc !important;
-  border-right: 3px solid #0f766e !important;
-  border-radius: 8px !important;
   font-size: 0.82rem !important;
-  color: #334155 !important;
+  cursor: pointer !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-voice-btn.recording {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+}
+
+.chat-pin-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.chat-clear-btn.active {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border-color: #f59e0b !important;
+  font-weight: 700 !important;
 }
   </style>
 </head>
@@ -204,7 +262,45 @@ button[onclick*="rejectProof"] {
       <button class="tab-btn" onclick="switchTab('ops', this)">نظرة العمليات والتعطيلات</button>
       <button class="tab-btn" onclick="switchTab('day', this)">يومي وأولوياتي</button>
       <button class="tab-btn active" onclick="switchTab('memory', this)">الذاكرة والقرارات</button>
+    <button type="button" class="tab-btn" data-tab="chat" onclick="switchTab('chat')">المحادثات</button>
+    <section id="tab-chat" class="chat-panel hidden">
+  <div class="chat-header">
+    <div>
+      <h3>محادثات الفريق</h3>
+      <p>صوت، صور، فيديو، وتثبيت الأهم</p>
     </div>
+    <div class="chat-actions">
+      <button type="button" id="chat-important-filter" class="chat-clear-btn" onclick="toggleImportantFilter()">
+        الأهم فقط
+      </button>
+      <button type="button" class="chat-clear-btn" onclick="clearChatMessages()">مسح السجل</button>
+    </div>
+  </div>
+
+  <div id="chat-messages" class="chat-messages" dir="rtl"></div>
+
+  <form class="chat-input-bar" onsubmit="sendChatMessage(event)">
+    <label class="chat-attach-btn" title="إرفاق صورة أو فيديو">
+      📎
+      <input id="chat-media-input" type="file" accept="image/*,video/*" hidden onchange="handleChatMedia(event)" />
+    </label>
+
+    <button type="button" id="chat-voice-btn" class="chat-voice-btn" onclick="toggleVoiceRecording()">
+      🎤 فويس
+    </button>
+
+    <input id="chat-input" type="text" placeholder="اكتب رسالة أو ملاحظة..." autocomplete="off" />
+
+    <label class="chat-pin-check">
+      <input id="chat-important-check" type="checkbox" />
+      <span>الأهم</span>
+    </label>
+
+    <button type="submit" class="chat-send-btn">إرسال</button>
+  </form>
+</section>
+   
+     </div>
 
     <!-- شريط البحث والإشعارات -->
     <div class="toolbar">
@@ -712,10 +808,205 @@ button[onclick*="rejectProof"] {
   if (window.lucide && typeof window.lucide.createIcons === 'function') {
     window.lucide.createIcons();
   }
-function toggleChatSummary(taskId) {
-  const box = document.getElementById('chat-summary-' + taskId);
-  if (!box) return;
-  box.classList.toggle('hidden');
+const WASL_CHAT_KEY = 'wasl_team_chat_v2';
+let chatOnlyImportant = false;
+let mediaRecorder = null;
+let voiceChunks = [];
+
+function getChatMessages() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(WASL_CHAT_KEY) || '[]');
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch (e) {}
+  return [
+    {
+      id: 'm-1',
+      sender: 'سارة',
+      text: 'تم رفع إثبات عقود الموردين، بانتظار الاعتماد.',
+      time: '10:50 ص',
+      type: 'incoming',
+      important: true
+    }
+  ];
+}
+
+function saveChatMessages(list) {
+  try {
+    localStorage.setItem(WASL_CHAT_KEY, JSON.stringify(list));
+  } catch (e) {
+    alert('مساحة التخزين المحلية ممتلئة بسبب الوسائط؛ جرّبي ملفًا أصغر أو امسحي السجل.');
+  }
+}
+
+function formatNowTime() {
+  return new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+}
+
+function renderChatMessages() {
+  const container = document.getElementById('chat-messages');
+  if (!container) return;
+
+  const messages = getChatMessages().filter((m) => !chatOnlyImportant || m.important);
+
+  if (!messages.length) {
+    container.innerHTML = '<div class="chat-meta" style="text-align:center;padding:16px;">لا توجد رسائل مطابقة للفلتر.</div>';
+    return;
+  }
+
+  container.innerHTML = messages.map((m) => {
+    let mediaHtml = '';
+    if (m.mediaType === 'image' && m.mediaUrl) {
+      mediaHtml = `<img src="${m.mediaUrl}" alt="مرفق صورة" class="chat-media" />`;
+    } else if (m.mediaType === 'video' && m.mediaUrl) {
+      mediaHtml = `<video src="${m.mediaUrl}" controls class="chat-media"></video>`;
+    } else if (m.mediaType === 'audio' && m.mediaUrl) {
+      mediaHtml = `<audio src="${m.mediaUrl}" controls class="chat-audio"></audio>`;
+    }
+
+    return `
+      <div class="chat-bubble ${m.type === 'outgoing' ? 'outgoing' : 'incoming'} ${m.important ? 'important' : ''}">
+        ${m.text ? `<div>${m.text}</div>` : ''}
+        ${mediaHtml}
+        <span class="chat-meta">
+          ${m.sender} • ${m.time}
+          <button type="button" class="chat-pin-btn" onclick="toggleMessageImportant('${m.id}')">
+            ${m.important ? '⭐ مهم' : '☆ تثبيت'}
+          </button>
+        </span>
+      </div>
+    `;
+  }).join('');
+
+  container.scrollTop = container.scrollHeight;
+}
+
+function sendChatMessage(event) {
+  event.preventDefault();
+  const input = document.getElementById('chat-input');
+  const impCheck = document.getElementById('chat-important-check');
+  const text = input ? input.value.trim() : '';
+  if (!text) return;
+
+  const messages = getChatMessages();
+  messages.push({
+    id: 'm-' + Date.now(),
+    sender: 'أنت',
+    text,
+    time: formatNowTime(),
+    type: 'outgoing',
+    important: Boolean(impCheck && impCheck.checked)
+  });
+
+  saveChatMessages(messages);
+  input.value = '';
+  if (impCheck) impCheck.checked = false;
+  renderChatMessages();
+}
+
+function handleChatMedia(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const impCheck = document.getElementById('chat-important-check');
+  const isVideo = file.type.startsWith('video/');
+  const reader = new FileReader();
+
+  reader.onload = function() {
+    const messages = getChatMessages();
+    messages.push({
+      id: 'm-' + Date.now(),
+      sender: 'أنت',
+      text: file.name,
+      mediaType: isVideo ? 'video' : 'image',
+      mediaUrl: reader.result,
+      time: formatNowTime(),
+      type: 'outgoing',
+      important: Boolean(impCheck && impCheck.checked)
+    });
+    saveChatMessages(messages);
+    if (impCheck) impCheck.checked = false;
+    event.target.value = '';
+    renderChatMessages();
+  };
+
+  reader.readAsDataURL(file);
+}
+
+async function toggleVoiceRecording() {
+  const btn = document.getElementById('chat-voice-btn');
+  if (!btn) return;
+
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
+    btn.classList.remove('recording');
+    btn.textContent = '🎤 فويس';
+    return;
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert('المتصفح لا يدعم تسجيل الصوت هنا.');
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    voiceChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) voiceChunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      const blob = new Blob(voiceChunks, { type: 'audio/webm' });
+      const reader = new FileReader();
+      reader.onload = () => {
+        const impCheck = document.getElementById('chat-important-check');
+        const messages = getChatMessages();
+        messages.push({
+          id: 'm-' + Date.now(),
+          sender: 'أنت',
+          text: 'رسالة صوتية',
+          mediaType: 'audio',
+          mediaUrl: reader.result,
+          time: formatNowTime(),
+          type: 'outgoing',
+          important: Boolean(impCheck && impCheck.checked)
+        });
+        saveChatMessages(messages);
+        if (impCheck) impCheck.checked = false;
+        renderChatMessages();
+      };
+      reader.readAsDataURL(blob);
+    };
+
+    mediaRecorder.start();
+    btn.classList.add('recording');
+    btn.textContent = '⏹ إيقاف';
+  } catch (e) {
+    alert('تعذر الوصول للمايكروفون؛ تأكدي من إعطاء الإذن للمتصفح.');
+  }
+}
+
+function toggleMessageImportant(id) {
+  const messages = getChatMessages().map((m) =>
+    m.id === id ? { ...m, important: !m.important } : m
+  );
+  saveChatMessages(messages);
+  renderChatMessages();
+}
+
+function toggleImportantFilter() {
+  chatOnlyImportant = !chatOnlyImportant;
+  const btn = document.getElementById('chat-important-filter');
+  if (btn) btn.classList.toggle('active', chatOnlyImportant);
+  renderChatMessages();
+}
+
+function clearChatMessages() {
+  localStorage.removeItem(WASL_CHAT_KEY);
+  renderChatMessages();
 }
 </script>
 
