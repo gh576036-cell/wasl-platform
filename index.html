@@ -288,3 +288,347 @@
 </html> 
 
 <!-- نافذة إثبات إنجاز المهمة -->
+<div id="proof-modal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+
+    <div class="flex items-center justify-between border-b pb-3">
+      <h3 class="text-lg font-extrabold text-slate-800">إثبات إنجاز المهمة</h3>
+      <button type="button" onclick="closeProofModal()" class="text-slate-400 text-xl">✕</button>
+    </div>
+
+    <p id="proof-task-name" class="text-sm font-bold text-slate-700"></p>
+
+    <div id="proof-upload-section" class="space-y-3">
+      <label class="block text-sm font-bold text-slate-600">
+        إرفاق صورة أو ملف PDF
+      </label>
+
+      <input
+        id="proof-file"
+        type="file"
+        accept="image/*,.pdf"
+        class="w-full border border-slate-200 rounded-xl p-3 text-sm"
+      />
+
+      <button type="button" onclick="submitProof()"
+        class="w-full py-3 rounded-xl bg-wasl-teal hover:bg-wasl-tealDark text-white font-bold">
+        إرسال الإثبات للمراجعة
+      </button>
+    </div>
+
+    <div id="proof-review-section" class="hidden space-y-3">
+      <div class="bg-slate-50 rounded-xl p-3">
+        <p class="text-xs text-slate-500 mb-1">الملف المرفق</p>
+        <a id="proof-file-link" target="_blank" rel="noopener noreferrer"
+          class="text-sm font-bold text-wasl-teal underline break-all"></a>
+        <p id="proof-date" class="text-xs text-slate-500 mt-2"></p>
+      </div>
+
+      <div class="flex gap-2">
+        <button type="button" onclick="approveProof()"
+          class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm">
+          اعتماد الإثبات ✓
+        </button>
+
+        <button type="button" onclick="rejectProof()"
+          class="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-bold text-sm">
+          إرجاع الإثبات
+        </button>
+      </div>
+    </div>
+
+    <p id="proof-status-message" class="text-xs text-slate-500"></p>
+
+  </div>
+</div>
+
+<h2 class="text-lg font-extrabold text-slate-800">ترتيب أولويات اليوم (مصفوفة وَصْل)</h2>
+
+<div class="space-y-3">
+
+  <!-- المهمة الأولى -->
+  <div class="p-3.5 rounded-xl border border-red-200 bg-red-50/40">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-sm font-bold text-slate-800">
+          مراجعة واعتماد عقود الموردين الجدد
+        </p>
+        <p class="text-xs text-slate-500 mt-1">
+          الساعة 11:00 ص • مرتبط بقرار الميزانية
+        </p>
+        <span id="proof-status-1" class="text-xs text-amber-700 font-bold">
+          لم يُرفع الإثبات
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold bg-red-100 text-red-700 px-2.5 py-1 rounded-lg">
+          عاجل ومهم
+        </span>
+        <button type="button" onclick="openProofModal(1)"
+          class="px-3 py-2 rounded-lg bg-wasl-teal text-white text-xs font-bold">
+          <i data-lucide="paperclip" class="w-3.5 h-3.5 inline"></i>
+          إرفاق إثبات
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- المهمة الثانية -->
+  <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/40">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-sm font-bold text-slate-800">
+          اجتماع مراجعة الميزانية التشغيلية للربع القادم
+        </p>
+        <p class="text-xs text-slate-500 mt-1">
+          الساعة 01:30 م • قاعة الاجتماعات الرئيسية
+        </p>
+        <span id="proof-status-2" class="text-xs text-amber-700 font-bold">
+          لم يُرفع الإثبات
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg">
+          مهم
+        </span>
+        <button type="button" onclick="openProofModal(2)"
+          class="px-3 py-2 rounded-lg bg-wasl-teal text-white text-xs font-bold">
+          <i data-lucide="paperclip" class="w-3.5 h-3.5 inline"></i>
+          إرفاق إثبات
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- المهمة الثالثة -->
+  <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-sm font-bold text-slate-800">
+          متابعة رد قسم التسويق على خطة الإطلاق
+        </p>
+        <p class="text-xs text-slate-500 mt-1">
+          تم إرسال التذكير الآلي
+        </p>
+        <span id="proof-status-3" class="text-xs text-amber-700 font-bold">
+          لم يُرفع الإثبات
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">
+          مكتمل سابقاً
+        </span>
+        <button type="button" onclick="openProofModal(3)"
+          class="px-3 py-2 rounded-lg bg-wasl-teal text-white text-xs font-bold">
+          <i data-lucide="paperclip" class="w-3.5 h-3.5 inline"></i>
+          إرفاق إثبات
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // نظام التنبيهات المنبثقة (Toast) - يُستخدم إذا لم يكن معرّفًا مسبقًا
+  if (typeof window.showToast !== 'function') {
+    window.showToast = function (message, type = 'info') {
+      alert(message);
+    };
+  }
+
+  // سجل النشاط - يُستخدم إذا لم يكن معرّفًا مسبقًا
+  if (typeof window.addActivity !== 'function') {
+    window.addActivity = function (text) {
+      console.log('نشاط:', text);
+    };
+  }
+
+  // ======================================
+  // نظام إثبات إنجاز المهام في وَصْل
+  // ======================================
+  const proofTasks = {
+    1: {
+      name: 'مراجعة واعتماد عقود الموردين الجدد',
+      status: 'لم يُرفع الإثبات',
+      file: null,
+      url: null,
+      date: null,
+      approvedAt: null,
+      rejectionReason: null
+    },
+    2: {
+      name: 'اجتماع مراجعة الميزانية التشغيلية للربع القادم',
+      status: 'لم يُرفع الإثبات',
+      file: null,
+      url: null,
+      date: null,
+      approvedAt: null,
+      rejectionReason: null
+    },
+    3: {
+      name: 'متابعة رد قسم التسويق على خطة الإطلاق',
+      status: 'لم يُرفع الإثبات',
+      file: null,
+      url: null,
+      date: null,
+      approvedAt: null,
+      rejectionReason: null
+    }
+  };
+
+  let currentProofTask = null;
+
+  function openProofModal(id) {
+    currentProofTask = id;
+    const task = proofTasks[id];
+    if (!task) return;
+
+    document.getElementById('proof-task-name').textContent = task.name;
+    document.getElementById('proof-file').value = '';
+    document.getElementById('proof-status-message').textContent =
+      'الحالة الحالية: ' + task.status;
+
+    const upload = document.getElementById('proof-upload-section');
+    const review = document.getElementById('proof-review-section');
+
+    upload.classList.remove('hidden');
+    review.classList.add('hidden');
+
+    if (
+      (task.status === 'بانتظار مراجعة الإثبات' || task.status === 'مكتملة ومعتمدة') &&
+      task.file
+    ) {
+      upload.classList.add('hidden');
+
+      if (task.status === 'بانتظار مراجعة الإثبات') {
+        review.classList.remove('hidden');
+        document.getElementById('proof-file-link').textContent = task.file.name;
+        document.getElementById('proof-file-link').href = task.url || '#';
+        document.getElementById('proof-date').textContent =
+          'تاريخ الرفع: ' + (task.date || '');
+      }
+    }
+
+    const modal = document.getElementById('proof-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeProofModal() {
+    const modal = document.getElementById('proof-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function updateProofStatus(id) {
+    const task = proofTasks[id];
+    const statusElement = document.getElementById('proof-status-' + id);
+    if (!task || !statusElement) return;
+
+    statusElement.textContent = task.status;
+
+    statusElement.className = 'text-xs font-bold ' +
+      (task.status === 'مكتملة ومعتمدة'
+        ? 'text-emerald-700'
+        : task.status === 'بانتظار مراجعة الإثبات'
+        ? 'text-sky-700'
+        : task.status === 'الإثبات يحتاج تعديلًا'
+        ? 'text-red-700'
+        : 'text-amber-700');
+  }
+
+  function submitProof() {
+    const input = document.getElementById('proof-file');
+    const file = input.files[0];
+
+    if (!file) {
+      showToast('يرجى اختيار ملف الإثبات أولاً', 'warning');
+      return;
+    }
+
+    const validType =
+      file.type.startsWith('image/') ||
+      file.type === 'application/pdf';
+
+    if (!validType) {
+      showToast('يسمح بإرفاق الصور وملفات PDF فقط', 'warning');
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      showToast('حجم الملف يجب ألا يتجاوز 10 ميجابايت', 'warning');
+      return;
+    }
+
+    const task = proofTasks[currentProofTask];
+    if (!task) return;
+
+    if (task.url) URL.revokeObjectURL(task.url);
+
+    task.file = file;
+    task.url = URL.createObjectURL(file);
+    task.date = new Date().toLocaleString('ar-SA');
+    task.status = 'بانتظار مراجعة الإثبات';
+
+    updateProofStatus(currentProofTask);
+
+    document.getElementById('proof-status-message').textContent =
+      'تم إرسال الإثبات بنجاح وهو الآن بانتظار مراجعة المدير.';
+
+    addActivity('تم رفع إثبات إنجاز المهمة: ' + task.name);
+    showToast('تم إرسال الإثبات للمراجعة بنجاح', 'success');
+
+    closeProofModal();
+  }
+
+  function approveProof() {
+    const task = proofTasks[currentProofTask];
+    if (!task || !task.file || task.status !== 'بانتظار مراجعة الإثبات') {
+      showToast('لا يوجد إثبات بانتظار الاعتماد', 'warning');
+      return;
+    }
+
+    task.status = 'مكتملة ومعتمدة';
+    task.approvedAt = new Date().toLocaleString('ar-SA');
+
+    updateProofStatus(currentProofTask);
+
+    addActivity('اعتمد مدير الإدارة إثبات إنجاز: ' + task.name);
+    showToast('تم اعتماد الإثبات واكتمال المهمة ✓', 'success');
+
+    closeProofModal();
+  }
+
+  function rejectProof() {
+    const task = proofTasks[currentProofTask];
+    if (!task || !task.file || task.status !== 'بانتظار مراجعة الإثبات') {
+      showToast('لا يوجد إثبات بانتظار المراجعة', 'warning');
+      return;
+    }
+
+    const reason = prompt('اكتبي سبب إعادة الإثبات للموظف:');
+
+    if (!reason || !reason.trim()) {
+      showToast('يجب كتابة سبب الإرجاع', 'warning');
+      return;
+    }
+
+    task.status = 'الإثبات يحتاج تعديلًا';
+    task.rejectionReason = reason.trim();
+
+    updateProofStatus(currentProofTask);
+
+    addActivity('أُعيد إثبات المهمة للتعديل: ' + task.name);
+    showToast('تم إرجاع الإثبات مع توضيح السبب', 'warning');
+
+    closeProofModal();
+  }
+
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+</script>
+
+</body>
+</html>
